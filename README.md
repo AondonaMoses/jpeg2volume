@@ -143,6 +143,17 @@ sbatch --account=<your-account> --export=ALL,EXP_NAME=32x128x128 slurm/stages/04
 
 Figures are produced with `slurm/stages/10_export_figures.sh` and `11_paper_grid.sh` (the latter needs `CASES` set in `--export`).
 
+## Future work
+
+Planned extensions cover real-world validation and the training objectives:
+
+- **Validation on real clinical JPEG archives.** All current experiments use JPEG archives simulated from BraTS 2021 NIfTI volumes. The next step is to evaluate on genuine JPEG MRI archives from imaging centres in Sub-Saharan Africa, which carry real-world variation in compression settings, scanners, field strengths, windowing and slice selection that simulation does not capture.
+- **Pix2Pix-style conditional adversarial loss.** The Stage 3 discriminator currently judges the refined volume on its own. A Pix2Pix formulation would condition it on the input (the Stage 2 reconstruction or the corrected slice stack), so it learns whether the output is a plausible refinement of that specific input rather than any realistic volume, combined with the existing L1 term.
+- **Adversarial supervision in Stage 2.** Adding a conditional GAN term to the reconstruction loss could recover fine texture earlier in the pipeline and reduce reliance on a separate refinement stage.
+- **Frequency and structure-aware losses.** Fourier-domain or gradient-based losses to better preserve edges and high-frequency anatomical detail lost to JPEG compression.
+- **Volumetric perceptual loss.** Replacing the per-slice 2D VGG-16 perceptual loss with features from a 3D or medical-imaging pretrained network, so perceptual similarity is measured across slices as well as within them.
+- **End-to-end fine-tuning.** Training all three stages jointly so the reconstruction and refinement losses can correct residual Stage 1 ordering and completion errors.
+
 ## Citation
 
 If you use this code, please cite:
